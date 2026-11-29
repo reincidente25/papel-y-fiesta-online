@@ -29,7 +29,7 @@ export async function getCategories({ soloActivas = true } = {}) {
     return {
       id: d.id, name: data.nombre || d.id,
       orden: data.orden ?? 999, activa: data.activa,
-      icon: data.icon || '', imagen: data.imagen || '', descripcion: data.descripcion || '',
+      icon: data.icon || '', imagen: (data.imagen || '').replace(/^http:\/\//i, 'https://'), descripcion: data.descripcion || '',
     };
   });
   if (soloActivas) cats = cats.filter((c) => c.activa !== false);

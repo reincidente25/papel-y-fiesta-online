@@ -6,6 +6,7 @@ import {
 import { db, isFirebaseConfigured } from '../config/firebase';
 import { MOCK_MODE } from '../config/app';
 import { MOCK_PRODUCTS } from '../data/mockProducts';
+import { secureProduct } from '../utils/secure';
 
 const COL = 'productos';
 const useMock = MOCK_MODE || !isFirebaseConfigured;
@@ -19,7 +20,7 @@ const useMock = MOCK_MODE || !isFirebaseConfigured;
 export async function getProducts() {
   if (useMock) return [...MOCK_PRODUCTS];
   const snap = await getDocs(query(collection(db, COL), orderBy('nombre')));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return snap.docs.map((d) => secureProduct({ id: d.id, ...d.data() }));
 }
 
 export async function getPublicProducts() {
@@ -32,7 +33,7 @@ export async function getProductById(id) {
   if (useMock) return MOCK_PRODUCTS.find((p) => p.id === id) || null;
   const ref = doc(db, COL, id);
   const snap = await getDoc(ref);
-  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+  return snap.exists() ? secureProduct({ id: snap.id, ...snap.data() }) : null;
 }
 
 export async function getFeaturedProducts(max = 10) {

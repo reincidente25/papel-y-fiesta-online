@@ -24,7 +24,10 @@ export async function getPopup() {
   if (!isFirebaseConfigured) return { ...POPUP_DEFAULT };
   try {
     const snap = await getDoc(doc(db, COL, DOC));
-    return snap.exists() ? { ...POPUP_DEFAULT, ...snap.data() } : { ...POPUP_DEFAULT };
+    if (!snap.exists()) return { ...POPUP_DEFAULT };
+    const data = { ...POPUP_DEFAULT, ...snap.data() };
+    data.imagen = (data.imagen || '').replace(/^http:\/\//i, 'https://');
+    return data;
   } catch {
     return { ...POPUP_DEFAULT };
   }
