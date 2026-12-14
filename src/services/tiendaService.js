@@ -11,6 +11,13 @@ export const TIENDA_DEFAULT = {
   nombre: STORE_INFO.nombre || 'Papel & Fiesta',
   whatsapp: STORE_INFO.whatsapp || '',
   email: STORE_INFO.email || '',
+  // Pie de página
+  descripcion: 'Librería, cotillón y regalería. Todo para tu día a día, tus festejos y tus regalos.',
+  horarios: 'Lun a Vie 9 a 18 · Sáb 9 a 13',
+  direccion: 'Retiro en el local (a coordinar)',
+  envios: 'Correo Argentino, cadetería en CABA o retiro en el local',
+  instagram: '',
+  facebook: '',
 };
 
 export async function getTienda() {

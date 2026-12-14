@@ -12,7 +12,7 @@ const Footer = () => {
     {/* Tira de beneficios */}
     <div className="footer-bene">
       <div className="container footer-bene-inner">
-        <div className="fb-item"><span>🚚</span><div><strong>Envíos a todo el país</strong><small>Correo Argentino, cadetería en CABA o retiro en el local</small></div></div>
+        <div className="fb-item"><span>🚚</span><div><strong>Envíos a todo el país</strong><small>{STORE_INFO.envios}</small></div></div>
         <div className="fb-item"><span>💳</span><div><strong>Múltiples formas de pago</strong><small>Transferencia, débito y crédito en cuotas</small></div></div>
         <div className="fb-item"><span>🔒</span><div><strong>Compra segura</strong><small>Te acompañamos en todo el proceso</small></div></div>
         <div className="fb-item"><span>💬</span><div><strong>Atención personalizada</strong><small>Escribinos por WhatsApp</small></div></div>
@@ -22,11 +22,11 @@ const Footer = () => {
     <div className="container footer-inner">
       <div className="footer-col footer-brand">
         <Brand />
-        <p className="muted">Librería, cotillón y regalería. Todo para tu día a día, tus festejos y tus regalos.</p>
+        <p className="muted">{STORE_INFO.descripcion}</p>
         <div className="footer-social">
           {waNum && <a href={`https://api.whatsapp.com/send?phone=${waNum}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">💬</a>}
-          <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">📷</a>
-          <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">📘</a>
+          {STORE_INFO.instagram && <a href={STORE_INFO.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">📷</a>}
+          {STORE_INFO.facebook && <a href={STORE_INFO.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">📘</a>}
         </div>
       </div>
 
@@ -50,8 +50,8 @@ const Footer = () => {
         <h4>Contacto</h4>
         {waNum && <a href={`https://api.whatsapp.com/send?phone=${waNum}`} target="_blank" rel="noreferrer">💬 {STORE_INFO.whatsapp}</a>}
         <a href={`mailto:${STORE_INFO.email}`}>✉️ {STORE_INFO.email}</a>
-        <span className="muted">🕑 Lun a Vie 9 a 18 · Sáb 9 a 13</span>
-        <span className="muted">📍 Retiro en el local (a coordinar)</span>
+        {STORE_INFO.horarios && <span className="muted">🕑 {STORE_INFO.horarios}</span>}
+        {STORE_INFO.direccion && <span className="muted">📍 {STORE_INFO.direccion}</span>}
       </div>
     </div>
 

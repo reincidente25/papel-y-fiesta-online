@@ -14,7 +14,7 @@ const TABS = [
   { id: 'categorias', label: '🏷️ Categorías' },
   { id: 'promo', label: '🎯 Promoción' },
   { id: 'pagos', label: '🏦 Pagos' },
-  { id: 'contacto', label: '📞 Contacto' },
+  { id: 'contacto', label: '📞 Contacto y pie' },
   { id: 'correos', label: '✉️ Correos' },
 ];
 
