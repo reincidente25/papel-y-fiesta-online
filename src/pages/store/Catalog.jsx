@@ -19,7 +19,7 @@ const Catalog = () => {
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(params.get('q') || '');
   const [sort, setSort] = useState('relevancia');
   const [marcasSel, setMarcasSel] = useState(() => new Set());
   const [precioMin, setPrecioMin] = useState('');
@@ -28,6 +28,8 @@ const Catalog = () => {
   const [filtrosOpen, setFiltrosOpen] = useState(false);
 
   const cat = params.get('cat') || 'todas';
+  const qParam = params.get('q') || '';
+  useEffect(() => { setSearch(qParam); }, [qParam]);
 
   useEffect(() => { getPublicProducts().then(setProducts).finally(() => setLoading(false)); }, []);
 

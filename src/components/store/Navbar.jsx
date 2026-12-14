@@ -14,7 +14,14 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [q, setQ] = useState('');
   const userRef = useRef(null);
+
+  const buscar = (e) => {
+    e.preventDefault();
+    navigate(q.trim() ? `/catalogo?q=${encodeURIComponent(q.trim())}` : '/catalogo');
+    setOpen(false);
+  };
 
   const handleLogout = async () => {
     setMenu(false);
@@ -44,6 +51,11 @@ const Navbar = () => {
           <NavLink to="/catalogo" onClick={() => setOpen(false)}>Catálogo</NavLink>
           {(isAdmin || demoMode) && <NavLink to="/admin" onClick={() => setOpen(false)}>Panel</NavLink>}
         </nav>
+
+        <form className="nav-search" onSubmit={buscar} role="search">
+          <input className="nav-search-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar productos…" aria-label="Buscar productos" />
+          <button type="submit" className="nav-search-btn" aria-label="Buscar">🔍</button>
+        </form>
 
         <div className="nav-actions">
           <Link to="/carrito" className="nav-cart" aria-label="Carrito">

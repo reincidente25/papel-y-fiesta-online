@@ -7,6 +7,7 @@ import PromoPopup from '../../components/store/PromoPopup';
 import Loader from '../../components/common/Loader';
 import { getPublicProducts } from '../../services/productsService';
 import { getCategories } from '../../services/categoriesService';
+import { getHome } from '../../services/homeService';
 import { LANDING } from '../../config/landing';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
@@ -18,9 +19,12 @@ const PASTELS = ['#F7A8CB', '#C3ABEF', '#9FE0C4', '#FFD873'];
 const Home = () => {
   const [featured, setFeatured] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [home, setHome] = useState(LANDING);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const { openAuth } = useAuthModal();
+
+  useEffect(() => { getHome().then(setHome).catch(() => {}); }, []);
 
   useEffect(() => {
     Promise.all([getPublicProducts(), getCategories()])
@@ -39,7 +43,6 @@ const Home = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const home = LANDING;
   const heroStyle = home.heroImagen
     ? {
       backgroundImage: `linear-gradient(rgba(20,16,10,.5),rgba(20,16,10,.55)), url(${home.heroImagen}), linear-gradient(135deg,#2b2b2b,#4a3a2a)`,

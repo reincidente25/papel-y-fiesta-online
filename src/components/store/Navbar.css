@@ -24,6 +24,13 @@
 
 .nav-actions { display: flex; align-items: center; gap: 14px; }
 
+/* Buscador del navbar */
+.nav-search { display: flex; align-items: center; flex: 1; max-width: 360px; background: var(--surface-alt, #faf7f2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.nav-search:focus-within { border-color: var(--primary); }
+.nav-search-input { flex: 1; min-width: 0; border: none; background: none; outline: none; padding: 9px 14px; font-size: .9rem; color: var(--text); }
+.nav-search-btn { border: none; background: none; cursor: pointer; padding: 0 12px; font-size: 1rem; color: var(--muted); }
+.nav-search-btn:hover { color: var(--primary); }
+
 .nav-cart { position: relative; font-size: 1.35rem; line-height: 1; }
 .nav-cart-badge {
   position: absolute; top: -8px; right: -10px;
@@ -71,4 +78,8 @@
   .nav-links a.active::after { display: none; }
   .nav-toggle { display: block; }
   .nav-auth .btn { display: none; }
+  .nav-search { max-width: none; order: 3; width: 100%; margin: 0; }
+}
+@media (max-width: 520px) {
+  .nav-search { display: none; }
 }
