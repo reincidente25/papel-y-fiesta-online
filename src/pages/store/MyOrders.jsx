@@ -8,19 +8,16 @@ import Loader from '../../components/common/Loader';
 import { useAuth } from '../../context/AuthContext';
 import { getOrdersByUser, updateOrderStatus } from '../../services/ordersService';
 import { ORDER_STATUS } from '../../constants';
-import { STORE_INFO } from '../../config/store';
+import { useStoreInfo } from '../../hooks/useStoreInfo';
 import { formatMoney, formatDate } from '../../utils/format';
 
-const waUrl = (msg) => {
-  const num = (STORE_INFO.whatsapp || '').replace(/[^\d]/g, '');
-  return `https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(msg)}`;
-};
+const waUrl = (num, msg) => `https://api.whatsapp.com/send?phone=${(num || '').replace(/[^\d]/g, '')}&text=${encodeURIComponent(msg)}`;
 
 // Link de WhatsApp al local con un mensaje prearmado por pedido.
-const waLocal = (o) => waUrl(`¡Hola Papel & Fiesta! 👋 Te consulto por mi pedido *#${o.id.slice(-6)}* (${formatMoney(o.total)}).`);
+const waLocal = (num, o) => waUrl(num, `¡Hola Papel & Fiesta! 👋 Te consulto por mi pedido *#${o.id.slice(-6)}* (${formatMoney(o.total)}).`);
 
 // Link para informar el pago de un pedido.
-const waInformarPago = (o) => waUrl(
+const waInformarPago = (num, o) => waUrl(num,
   `¡Hola Papel & Fiesta! 👋\n\nYa realicé el pago de mi pedido *#${o.id.slice(-6)}* 💳\n`
   + `🧾 Total: ${formatMoney(o.total)}\n\n`
   + `Te adjunto el comprobante de la transferencia 📸 ¡Gracias! 🎉`,
@@ -46,6 +43,7 @@ export const pagoLabel = (o) => {
 
 const MyOrders = () => {
   const { user } = useAuth();
+  const { whatsapp } = useStoreInfo();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [abierto, setAbierto] = useState(null);
@@ -69,7 +67,7 @@ const MyOrders = () => {
   }, [user]);
 
   const informarPago = (o) => {
-    window.open(waInformarPago(o), '_blank', 'noopener');
+    window.open(waInformarPago(whatsapp, o), '_blank', 'noopener');
     updateOrderStatus(o.id, 'pago_informado')
       .then(() => setOrders((prev) => prev.map((x) => (x.id === o.id ? { ...x, estado: 'pago_informado' } : x))))
       .catch(() => {});
@@ -143,7 +141,7 @@ const MyOrders = () => {
                             💳 Informar pago
                           </button>
                         ) : (
-                          <a className="btn btn-wa btn-sm" href={waLocal(o)} target="_blank" rel="noreferrer" style={{ marginLeft: 6 }} title="Consultar por WhatsApp">
+                          <a className="btn btn-wa btn-sm" href={waLocal(whatsapp, o)} target="_blank" rel="noreferrer" style={{ marginLeft: 6 }} title="Consultar por WhatsApp">
                             <span aria-hidden>💬</span> WhatsApp
                           </a>
                         )}

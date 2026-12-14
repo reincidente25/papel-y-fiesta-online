@@ -7,12 +7,14 @@ import HomeSettings from './HomeSettings';
 import PromoSettings from './PromoSettings';
 import PagosPanel from './PagosPanel';
 import EmailsPanel from './EmailsPanel';
+import ContactoPanel from './ContactoPanel';
 
 const TABS = [
   { id: 'portada', label: '🖼️ Portada' },
   { id: 'categorias', label: '🏷️ Categorías' },
   { id: 'promo', label: '🎯 Promoción' },
   { id: 'pagos', label: '🏦 Pagos' },
+  { id: 'contacto', label: '📞 Contacto' },
   { id: 'correos', label: '✉️ Correos' },
 ];
 
@@ -29,6 +31,7 @@ const Configuracion = () => {
       {tab === 'categorias' && <AdminCategories embedded />}
       {tab === 'promo' && <PromoSettings embedded />}
       {tab === 'pagos' && <PagosPanel />}
+      {tab === 'contacto' && <ContactoPanel />}
       {tab === 'correos' && <EmailsPanel />}
     </AdminLayout>
   );

@@ -5,11 +5,13 @@ import StoreLayout from '../../components/store/StoreLayout';
 import Loader from '../../components/common/Loader';
 import { getOrderById, updateOrderStatus } from '../../services/ordersService';
 import { ORDER_STATUS, ORDER_FLOW } from '../../constants';
-import { PAYMENT_INFO, STORE_INFO } from '../../config/store';
+import { PAYMENT_INFO } from '../../config/store';
+import { useStoreInfo } from '../../hooks/useStoreInfo';
 import { formatMoney, formatDate } from '../../utils/format';
 
 const OrderStatus = () => {
   const { id } = useParams();
+  const STORE_INFO = useStoreInfo();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
 

@@ -1,10 +1,11 @@
 // src/components/store/WhatsappFab.jsx
 // Botón flotante de contacto por WhatsApp (en toda la tienda).
-import { STORE_INFO } from '../../config/store';
+import { useStoreInfo } from '../../hooks/useStoreInfo';
 import './WhatsappFab.css';
 
 const WhatsappFab = () => {
-  const num = (STORE_INFO.whatsapp || '').replace(/[^\d]/g, '');
+  const { whatsapp } = useStoreInfo();
+  const num = (whatsapp || '').replace(/[^\d]/g, '');
   if (!num) return null;
   const msg = '¡Hola Papel & Fiesta! 👋 Quería hacer una consulta.';
   const href = `https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(msg)}`;

@@ -1,12 +1,13 @@
 // src/components/store/Footer.jsx
 import { Link } from 'react-router-dom';
 import Brand from '../common/Brand';
-import { STORE_INFO } from '../../config/store';
+import { useStoreInfo } from '../../hooks/useStoreInfo';
 import './Footer.css';
 
-const waNum = (STORE_INFO.whatsapp || '').replace(/[^\d]/g, '');
-
-const Footer = () => (
+const Footer = () => {
+  const STORE_INFO = useStoreInfo();
+  const waNum = (STORE_INFO.whatsapp || '').replace(/[^\d]/g, '');
+  return (
   <footer className="footer">
     {/* Tira de beneficios */}
     <div className="footer-bene">
@@ -59,6 +60,7 @@ const Footer = () => (
       <span className="muted">Hecho con 🧡 para tus festejos</span>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;
