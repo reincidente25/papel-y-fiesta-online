@@ -1,0 +1,14 @@
+/* src/components/store/WhatsappFab.css */
+.wa-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 900;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #25D366; color: #fff;
+  box-shadow: 0 8px 22px rgba(37,211,102,.45);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.wa-fab:hover { transform: scale(1.06); box-shadow: 0 10px 26px rgba(37,211,102,.55); color: #fff; }
+.wa-fab:active { transform: scale(.98); }
+@media (max-width: 520px) {
+  .wa-fab { right: 16px; bottom: 16px; width: 52px; height: 52px; }
+}

@@ -1,6 +1,7 @@
 // src/components/store/StoreLayout.jsx
 import Navbar from './Navbar';
 import Footer from './Footer';
+import WhatsappFab from './WhatsappFab';
 import { MOCK_MODE } from '../../config/app';
 
 const StoreLayout = ({ children }) => {
@@ -14,6 +15,7 @@ const StoreLayout = ({ children }) => {
       <Navbar />
       <main className="store-main">{children}</main>
       <Footer />
+      <WhatsappFab />
     </div>
   );
 };
