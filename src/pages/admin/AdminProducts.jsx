@@ -19,7 +19,8 @@ const AdminProducts = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('todas');
-  const [filterEstado, setFilterEstado] = useState('todos'); // todos | activo | pausado
+  const [filterEstado, setFilterEstado] = useState('activo'); // todos | activo | pausado
+  const [verCompra, setVerCompra] = useState(false);
   const [filterVis, setFilterVis] = useState('todos');
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(() => new Set());
@@ -204,7 +205,13 @@ const AdminProducts = () => {
                 <tr>
                   <th style={{ width: 34 }}><input type="checkbox" checked={pageAllSelected} onChange={togglePage} /></th>
                   <th>Código / Nombre</th><th>Categoría</th>
-                  <th className="num">P. Compra</th><th className="num">P. Venta</th>
+                  <th className="num">
+                    P. Compra{' '}
+                    <button type="button" className="eye-btn" title={verCompra ? 'Ocultar' : 'Ver precios de compra'} onClick={() => setVerCompra((v) => !v)}>
+                      {verCompra ? '🙈' : '👁️'}
+                    </button>
+                  </th>
+                  <th className="num">P. Venta</th>
                   <th>Stock</th><th>Estado</th><th>Web</th><th>Acciones</th>
                 </tr>
               </thead>
@@ -227,7 +234,7 @@ const AdminProducts = () => {
                         </div>
                       </td>
                       <td>{p.categoriaNombre ? <span className="cat-chip-sm">{p.categoriaNombre}</span> : <span className="muted">—</span>}</td>
-                      <td className="num">{formatMoney(p.precioCosto)}</td>
+                      <td className="num">{verCompra ? formatMoney(p.precioCosto) : <span className="muted">•••</span>}</td>
                       <td className="num">{formatMoney(p.precioVenta)}</td>
                       <td>
                         <span className={`stock-n ${stockCls}`}>{p.stock ?? 0}</span>
