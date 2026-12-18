@@ -10,7 +10,8 @@ import { formatMoney } from '../../utils/format';
 
 const PAGE_SIZE = 50;
 
-const esStockBajo = (p) => p.stock > 0 && (p.stockMinimo > 0 ? p.stock <= p.stockMinimo : p.stock <= 5);
+// Stock bajo = tiene stock mínimo definido y el stock actual lo alcanzó (pero no está en 0).
+const esStockBajo = (p) => p.stockMinimo > 0 && p.stock > 0 && p.stock <= p.stockMinimo;
 
 const AdminProducts = () => {
   const [products, setProducts] = useState([]);
