@@ -18,6 +18,7 @@ const AdminProducts = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('todas');
+  const [filterEstado, setFilterEstado] = useState('todos'); // todos | activo | pausado
   const [filterVis, setFilterVis] = useState('todos');
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(() => new Set());
@@ -27,13 +28,19 @@ const AdminProducts = () => {
   useEffect(load, []);
   useEffect(() => { getCategories({ soloActivas: false }).then(setCategories); }, []);
 
-  // KPIs sobre todo el catálogo
+  // Base para los KPIs según el estado elegido (así los conteos reflejan activos/pausados).
+  const baseKpi = useMemo(() => {
+    if (filterEstado === 'activo') return products.filter((p) => p.estado === 'activo');
+    if (filterEstado === 'pausado') return products.filter((p) => p.estado !== 'activo');
+    return products;
+  }, [products, filterEstado]);
+
   const kpis = useMemo(() => ({
     activos: products.filter((p) => p.estado === 'activo').length,
-    stockBajo: products.filter(esStockBajo).length,
-    sinStock: products.filter((p) => (p.stock || 0) <= 0).length,
-    sinPrecio: products.filter((p) => !(p.precioVenta > 0)).length,
-  }), [products]);
+    stockBajo: baseKpi.filter(esStockBajo).length,
+    sinStock: baseKpi.filter((p) => (p.stock || 0) <= 0).length,
+    sinPrecio: baseKpi.filter((p) => !(p.precioVenta > 0)).length,
+  }), [products, baseKpi]);
 
   const handleDelete = async (id, nombre) => {
     if (!window.confirm(`¿Eliminar "${nombre}"?`)) return;
@@ -46,8 +53,8 @@ const AdminProducts = () => {
     return products.filter((p) => {
       if (q && !`${p.codigo || ''} ${p.nombre || ''} ${p.nombreWeb || ''} ${p.categoriaNombre || ''}`.toLowerCase().includes(q)) return false;
       if (filterCat !== 'todas' && p.categoria !== filterCat) return false;
-      if (filterVis === 'activos' && p.estado !== 'activo') return false;
-      if (filterVis === 'pausados' && p.estado === 'activo') return false;
+      if (filterEstado === 'activo' && p.estado !== 'activo') return false;
+      if (filterEstado === 'pausado' && p.estado === 'activo') return false;
       if (filterVis === 'web' && !p.mostrarWeb) return false;
       if (filterVis === 'ocultos' && p.mostrarWeb) return false;
       if (filterVis === 'destacados' && !p.destacado) return false;
@@ -56,14 +63,14 @@ const AdminProducts = () => {
       if (filterVis === 'sin_precio' && p.precioVenta > 0) return false;
       return true;
     });
-  }, [products, search, filterCat, filterVis]);
+  }, [products, search, filterCat, filterEstado, filterVis]);
 
   // Click en un KPI: aplica/saca ese filtro
   const setVis = (v) => setFilterVis((cur) => (cur === v ? 'todos' : v));
 
   const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const pageItems = visible.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-  useEffect(() => { setPage(0); }, [search, filterCat, filterVis]);
+  useEffect(() => { setPage(0); }, [search, filterCat, filterEstado, filterVis]);
 
   const toggle = (id) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const pageAllSelected = pageItems.length > 0 && pageItems.every((p) => selected.has(p.id));
@@ -119,7 +126,7 @@ const AdminProducts = () => {
 
       {/* KPIs (clicables para filtrar) */}
       <div className="stats-row">
-        <button type="button" className={`stat ok ${filterVis === 'activos' ? 'is-active' : ''}`} onClick={() => setVis('activos')}>
+        <button type="button" className={`stat ok ${filterEstado === 'activo' ? 'is-active' : ''}`} onClick={() => setFilterEstado((c) => (c === 'activo' ? 'todos' : 'activo'))}>
           <span className="stat-ic">📦</span><div><div className="stat-v">{kpis.activos}</div><div className="stat-l">Activos</div></div></button>
         <div className="stat info"><span className="stat-ic">🏷️</span><div><div className="stat-v">{categories.length}</div><div className="stat-l">Categorías</div></div></div>
         <button type="button" className={`stat warn ${filterVis === 'stock_bajo' ? 'is-active' : ''}`} onClick={() => setVis('stock_bajo')}>
@@ -139,10 +146,13 @@ const AdminProducts = () => {
             <option value="todas">Todas las categorías</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
+          <select className="select" style={{ maxWidth: 150 }} value={filterEstado} onChange={(e) => setFilterEstado(e.target.value)}>
+            <option value="todos">Todos los estados</option>
+            <option value="activo">Solo activos</option>
+            <option value="pausado">Pausados / borrador</option>
+          </select>
           <select className="select" style={{ maxWidth: 180 }} value={filterVis} onChange={(e) => setFilterVis(e.target.value)}>
             <option value="todos">Todos</option>
-            <option value="activos">Solo activos</option>
-            <option value="pausados">Pausados</option>
             <option value="web">En la web</option>
             <option value="ocultos">Ocultos de web</option>
             <option value="destacados">Destacados</option>
