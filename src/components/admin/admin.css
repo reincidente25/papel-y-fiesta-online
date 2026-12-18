@@ -273,7 +273,7 @@ button.stat.is-active.info   { border-color: var(--info);    box-shadow: 0 0 0 2
 
 /* POS buscador */
 .pos-search { position: relative; }
-.pos-results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); z-index: 5; max-height: 260px; overflow-y: auto; }
+.pos-results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); z-index: 5; max-height: 440px; overflow-y: auto; }
 .pos-result { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--border); }
 .pos-result:last-child { border-bottom: none; }
 .pos-result:hover { background: var(--brand-orange-soft); }

@@ -131,7 +131,6 @@ const Sales = () => {
       .filter((p) => `${p.codigo || ''} ${p.nombre || ''} ${p.nombreWeb || ''} ${p.categoriaNombre || ''} ${p.marca || ''}`.toLowerCase().includes(q))
       .map((p) => ({ p, s: score(p) }))
       .sort((a, b) => a.s - b.s || String(a.p.nombre || '').localeCompare(String(b.p.nombre || '')))
-      .slice(0, 12)
       .map((x) => x.p);
   })();
   const totalItems = lines.reduce((n, l) => n + l.cantidad, 0);
@@ -321,14 +320,11 @@ const Sales = () => {
               <div className="pos-cart-item" key={l.key}>
                 <div>
                   <div className="pos-cart-name">{l.nombre}</div>
-                  {l.precioEditable ? (
-                    <div className="pos-cart-price" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span>Monto:</span>
-                      <div style={{ width: 130 }}><MoneyInput value={l.precioUnit} onChange={(n) => setPrecio(l.key, n)} /></div>
-                    </div>
-                  ) : (
-                    <div className="pos-cart-price">{formatMoney(l.precioUnit)} c/u · stock {l.stock}</div>
-                  )}
+                  <div className="pos-cart-price" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span>{l.precioEditable ? 'Monto:' : 'Precio:'}</span>
+                    <div style={{ width: 120 }}><MoneyInput value={l.precioUnit} onChange={(n) => setPrecio(l.key, n)} /></div>
+                    {!l.precioEditable && <span className="muted" style={{ whiteSpace: 'nowrap' }}>· stock {l.stock}</span>}
+                  </div>
                 </div>
                 <div className="qty-mini">
                   <button type="button" onClick={() => changeQty(l.key, -1)}>−</button>
