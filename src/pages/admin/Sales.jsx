@@ -114,9 +114,26 @@ const Sales = () => {
   const setPrecio = (key, val) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, precioUnit: Number(val) || 0 } : l)));
   const delLine = (key) => setLines((ls) => ls.filter((l) => l.key !== key));
 
-  const results = query.trim()
-    ? products.filter((p) => `${p.codigo || ''} ${p.nombre || ''} ${p.nombreWeb || ''} ${p.categoriaNombre || ''} ${p.marca || ''}`.toLowerCase().includes(query.toLowerCase())).slice(0, 12)
-    : [];
+  const results = (() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    // Puntaje de relevancia: nombre exacto > empieza con > código > el resto.
+    const score = (p) => {
+      const nom = String(p.nombre || '').toLowerCase();
+      const cod = String(p.codigo || '').toLowerCase();
+      if (nom === q || cod === q) return 0;
+      if (nom.startsWith(q)) return 1;
+      if (cod.startsWith(q)) return 2;
+      if (nom.includes(q)) return 3;
+      return 4;
+    };
+    return products
+      .filter((p) => `${p.codigo || ''} ${p.nombre || ''} ${p.nombreWeb || ''} ${p.categoriaNombre || ''} ${p.marca || ''}`.toLowerCase().includes(q))
+      .map((p) => ({ p, s: score(p) }))
+      .sort((a, b) => a.s - b.s || String(a.p.nombre || '').localeCompare(String(b.p.nombre || '')))
+      .slice(0, 12)
+      .map((x) => x.p);
+  })();
   const totalItems = lines.reduce((n, l) => n + l.cantidad, 0);
 
   const subtotal = lines.reduce((n, l) => n + l.precioUnit * l.cantidad, 0);
