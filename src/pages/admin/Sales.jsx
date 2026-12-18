@@ -88,7 +88,7 @@ const Sales = () => {
     const key = variante ? `${p.id}::${variante.id}` : p.id;
     setLines((ls) => {
       const ex = ls.find((l) => l.key === key);
-      if (ex) return ls.map((l) => l.key === key ? { ...l, cantidad: Math.min(l.stock ?? Infinity, l.cantidad + 1) } : l);
+      if (ex) return ls.map((l) => l.key === key ? { ...l, cantidad: l.cantidad + 1 } : l);
       return [...ls, {
         key,
         productoId: p.id, codigo: p.codigo || '',
@@ -103,10 +103,10 @@ const Sales = () => {
     setExpandido(null);
   };
 
+  // Se permite superar el stock (vender con stock 0 / dejarlo negativo por ajustes).
   const changeQty = (key, delta) => setLines((ls) => ls.map((l) => {
     if (l.key !== key) return l;
-    const max = l.stock ?? Infinity;
-    return { ...l, cantidad: Math.min(max, Math.max(1, l.cantidad + delta)) };
+    return { ...l, cantidad: Math.max(1, l.cantidad + delta) };
   }));
   const delLine = (key) => setLines((ls) => ls.filter((l) => l.key !== key));
 
@@ -262,15 +262,15 @@ const Sales = () => {
                   const abierto = expandido === p.id;
                   return (
                     <div key={p.id}>
-                      <div className={`pos-result ${sinStock ? 'disabled' : ''}`}
-                        onClick={() => !sinStock && setExpandido(abierto ? null : p.id)}>
+                      <div className="pos-result"
+                        onClick={() => setExpandido(abierto ? null : p.id)}>
                         {p.imagen && <img src={p.imagen} alt="" />}
                         <span className="pos-result-name">{p.codigo ? <span className="code-chip" style={{ marginRight: 8 }}>{p.codigo}</span> : null}{p.nombre} <span className="badge badge-muted" style={{ marginLeft: 6 }}>{p.variantes.length} variantes</span></span>
-                        <span className="pos-result-meta">{formatMoney(p.precioVenta)} · stock {p.stock} · {abierto ? '▲' : '▼'}</span>
+                        <span className="pos-result-meta">{formatMoney(p.precioVenta)} · stock {p.stock}{sinStock ? ' ⚠️' : ''} · {abierto ? '▲' : '▼'}</span>
                       </div>
                       {abierto && p.variantes.map((v) => (
-                        <div key={v.id} className={`pos-result pos-subresult ${sinStock ? 'disabled' : ''}`}
-                          onClick={() => !sinStock && addLine(p, v)}>
+                        <div key={v.id} className="pos-result pos-subresult"
+                          onClick={() => addLine(p, v)}>
                           {v.imagen && <img src={v.imagen} alt="" />}
                           <span className="pos-result-name">↳ {varianteLabel(v)}</span>
                           <span className="pos-result-meta">Elegir</span>
@@ -280,11 +280,11 @@ const Sales = () => {
                   );
                 }
                 return (
-                  <div key={p.id} className={`pos-result ${sinStock ? 'disabled' : ''}`}
-                    onClick={() => !sinStock && addLine(p)}>
+                  <div key={p.id} className="pos-result"
+                    onClick={() => addLine(p)}>
                     {p.imagen && <img src={p.imagen} alt="" />}
                     <span className="pos-result-name">{p.codigo ? <span className="code-chip" style={{ marginRight: 8 }}>{p.codigo}</span> : null}{p.nombre}</span>
-                    <span className="pos-result-meta">{formatMoney(p.precioVenta)} · stock {p.stock}</span>
+                    <span className="pos-result-meta">{formatMoney(p.precioVenta)} · stock {p.stock}{sinStock ? ' ⚠️' : ''}</span>
                   </div>
                 );
               })}
@@ -305,7 +305,7 @@ const Sales = () => {
                 <div className="qty-mini">
                   <button type="button" onClick={() => changeQty(l.key, -1)}>−</button>
                   <span>{l.cantidad}</span>
-                  <button type="button" disabled={l.cantidad >= (l.stock ?? Infinity)} onClick={() => changeQty(l.key, +1)}>+</button>
+                  <button type="button" onClick={() => changeQty(l.key, +1)}>+</button>
                 </div>
                 <span className="pos-line-total">{formatMoney(l.precioUnit * l.cantidad)}</span>
                 <button className="btn btn-ghost btn-sm" onClick={() => delLine(l.key)}>✕</button>

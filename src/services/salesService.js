@@ -139,7 +139,8 @@ export async function createSale(sale) {
     const prod = productos.find((p) => p.id === item.productoId || p.codigo === item.codigo);
     if (!prod) continue;
     const base = cambios.has(prod.id) ? cambios.get(prod.id) : (prod.stock ?? 0);
-    cambios.set(prod.id, Math.max(0, base - item.cantidad));
+    // Permite stock negativo (ventas por ajuste / errores de stock).
+    cambios.set(prod.id, base - item.cantidad);
   }
   for (const [pid, stock] of cambios) await updateProduct(pid, { stock });
 
