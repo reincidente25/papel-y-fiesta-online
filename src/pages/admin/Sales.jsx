@@ -89,13 +89,16 @@ const Sales = () => {
     setLines((ls) => {
       const ex = ls.find((l) => l.key === key);
       if (ex) return ls.map((l) => l.key === key ? { ...l, cantidad: l.cantidad + 1 } : l);
+      const esVarios = String(p.nombre || '').trim().toLowerCase() === 'varios'
+        || String(p.codigo || '').trim().toUpperCase() === 'VARIOS';
       return [...ls, {
         key,
         productoId: p.id, codigo: p.codigo || '',
         varianteId: variante?.id || '', variante: variante ? varianteLabel(variante) : '',
         nombre: variante ? `${p.nombre} — ${varianteLabel(variante)}` : p.nombre,
         cantidad: 1,
-        precioUnit: p.precioVenta,
+        precioUnit: esVarios ? 0 : p.precioVenta,
+        precioEditable: esVarios,
         stock: p.stock,
       }];
     });
@@ -108,6 +111,7 @@ const Sales = () => {
     if (l.key !== key) return l;
     return { ...l, cantidad: Math.max(1, l.cantidad + delta) };
   }));
+  const setPrecio = (key, val) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, precioUnit: Number(val) || 0 } : l)));
   const delLine = (key) => setLines((ls) => ls.filter((l) => l.key !== key));
 
   const results = query.trim()
@@ -300,7 +304,14 @@ const Sales = () => {
               <div className="pos-cart-item" key={l.key}>
                 <div>
                   <div className="pos-cart-name">{l.nombre}</div>
-                  <div className="pos-cart-price">{formatMoney(l.precioUnit)} c/u · stock {l.stock}</div>
+                  {l.precioEditable ? (
+                    <div className="pos-cart-price" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span>Monto:</span>
+                      <div style={{ width: 130 }}><MoneyInput value={l.precioUnit} onChange={(n) => setPrecio(l.key, n)} /></div>
+                    </div>
+                  ) : (
+                    <div className="pos-cart-price">{formatMoney(l.precioUnit)} c/u · stock {l.stock}</div>
+                  )}
                 </div>
                 <div className="qty-mini">
                   <button type="button" onClick={() => changeQty(l.key, -1)}>−</button>
